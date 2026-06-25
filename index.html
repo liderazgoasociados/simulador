@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simulador Crediticio — Liderazgo Asociados</title>
+  <title>Simulador — Liderazgo Asociados</title>
   <style>
     :root {
       --primary:       #0D1B6E;
@@ -369,7 +369,7 @@
       <div class="field">
         <label for="telefono">Teléfono / WhatsApp *</label>
         <input type="tel" id="telefono" placeholder="Ej: 3511234567" autocomplete="tel" inputmode="tel">
-        <div class="field-err" id="err-telefono">Ingresá un número de teléfono válido</div>
+        <div class="field-err" id="err-telefono">Ingresá exactamente 10 dígitos (ej: 3511234567)</div>
       </div>
 
       <div class="field">
@@ -488,7 +488,7 @@
     let ok = true;
 
     setError('nombre',   nombre.length < 3,    'err-nombre');
-    setError('telefono', !/^\d{6,15}$/.test(telefono.replace(/[\s\-\+\(\)]/g,'')), 'err-telefono');
+    setError('telefono', !/^\d{10}$/.test(telefono.replace(/[\s\-\+\(\)]/g,'')), 'err-telefono');
     setError('email',    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 'err-email');
 
     if (!validField('nombre') || !validField('telefono') || !validField('email')) return;
