@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador Crediticio — Liderazgo Asociados</title>
+  <style>
+    :root {
+      --primary:       #0D1B6E;
+      --primary-light: #1A2FAD;
+      --accent:        #DC2626;
+      --accent-light:  #FEE2E2;
+      --green:         #16A34A;
+      --green-light:   #DCFCE7;
+      --text:          #111827;
+      --muted:         #6B7280;
+      --border:        #E5E7EB;
+      --bg:            #F3F4F6;
+      --white:         #FFFFFF;
+      --wa:            #25D366;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* ---- CARD ---- */
+    .card {
+      background: var(--white);
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+      width: 100%;
+      max-width: 460px;
+      overflow: hidden;
+    }
+
+    /* ---- HEADER ---- */
+    .card-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      padding: 28px 24px 22px;
+      text-align: center;
+      color: var(--white);
+    }
+    .brand-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .brand-tagline {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-top: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* ---- PROGRESS ---- */
+    .progress-wrap {
+      background: #E8EAF6;
+      height: 5px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--wa);
+      transition: width 0.45s ease;
+    }
+
+    /* ---- STEP LABEL ---- */
+    .step-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      transition: opacity 0.2s;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ---- BODY ---- */
+    .card-body { padding: 28px 24px 24px; }
+
+    .step-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+    .step-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+
+    /* ---- FORM ---- */
+    .field { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: var(--white);
+    }
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13,27,110,0.08);
+    }
+    input.has-error { border-color: var(--accent); }
+    .field-err {
+      font-size: 11.5px;
+      color: var(--accent);
+      margin-top: 4px;
+      display: none;
+    }
+
+    /* ---- BUTTONS ---- */
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-top: 4px;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary { background: var(--primary); color: var(--white); }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-ghost {
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .btn-ghost:hover { background: var(--border); }
+    .btn-wa {
+      background: var(--wa);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 16px;
+      text-decoration: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-weight: 700;
+      transition: opacity 0.2s;
+    }
+    .btn-wa:hover { opacity: 0.9; }
+
+    .disclaimer {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 14px;
+      line-height: 1.5;
+    }
+
+    /* ---- LOADING ---- */
+    #stepLoading .card-body {
+      padding: 44px 24px;
+      text-align: center;
+    }
+    .spinner {
+      width: 64px;
+      height: 64px;
+      border: 5px solid #E8EAF6;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+    .loading-steps { display: flex; flex-direction: column; gap: 9px; text-align: left; }
+    .ls {
+      font-size: 13px;
+      color: var(--muted);
+      opacity: 0;
+      transition: opacity 0.4s;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .ls.show { opacity: 1; }
+    .ls.done { color: var(--green); }
+    .ls .ic { width: 16px; flex-shrink: 0; }
+
+    /* ---- RESULT ---- */
+    #stepResult .card-body { padding: 32px 24px 28px; text-align: center; }
+
+    .score-ring {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      border: 5px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+    }
+    .ring-icon { font-size: 30px; line-height: 1; }
+    .ring-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 1.2px;
+      margin-top: 2px;
+    }
+
+    /* Score bar */
+    .sbar-wrap { margin: 0 0 6px; }
+    .sbar-track {
+      height: 12px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #16A34A 0%, #FACC15 45%, #DC2626 100%);
+      position: relative;
+      margin-bottom: 5px;
+    }
+    .sbar-needle {
+      position: absolute;
+      top: -5px;
+      width: 4px;
+      height: 22px;
+      background: #111827;
+      border-radius: 2px;
+      left: 14%;
+      transform: translateX(-50%);
+      box-shadow: 0 0 0 2px white;
+    }
+    .sbar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .result-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 14px 0 8px;
+    }
+    .result-msg {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .notice {
+      background: var(--green-light);
+      border: 1.5px solid #86EFAC;
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 13px;
+      color: #15803D;
+      text-align: left;
+      margin-bottom: 20px;
+    }
+    .notice strong { display: block; margin-bottom: 2px; font-size: 13.5px; }
+
+    .cta-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    /* ---- STEPS VISIBILITY ---- */
+    .step { display: none; }
+    .step.active { display: block; }
+
+    /* ---- ERROR STATE (backend fallo) ---- */
+    .backend-err {
+      background: var(--accent-light);
+      border: 1.5px solid #FCA5A5;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #B91C1C;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    @media (max-width: 400px) {
+      .brand-name { font-size: 17px; }
+      .step-title { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- HEADER -->
+  <div class="card-header">
+    <div class="brand-name">Liderazgo Asociados</div>
+    <div class="brand-tagline">Asesoría Crediticia &amp; Financiera</div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar" style="width:50%"></div>
+  </div>
+
+  <!-- STEP LABEL -->
+  <div class="step-label" id="stepLabel">
+    <div class="step-num" id="stepNum">1</div>
+    <span id="stepText">Paso 1 de 2 — Datos personales</span>
+  </div>
+
+  <!-- ===== PASO 1 ===== -->
+  <div id="step1" class="step active">
+    <div class="card-body">
+      <div class="step-title">Consultá tu situación</div>
+      <div class="step-desc">Completá tus datos para iniciar la verificación de tu puntaje crediticio actual.</div>
+
+      <div class="field">
+        <label for="nombre">Nombre completo *</label>
+        <input type="text" id="nombre" placeholder="Ej: María González" autocomplete="name">
+        <div class="field-err" id="err-nombre">Ingresá tu nombre completo</div>
+      </div>
+
+      <div class="field">
+        <label for="telefono">Teléfono / WhatsApp *</label>
+        <input type="tel" id="telefono" placeholder="Ej: 3511234567" autocomplete="tel" inputmode="tel">
+        <div class="field-err" id="err-telefono">Ingresá un número de teléfono válido</div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email *</label>
+        <input type="email" id="email" placeholder="Ej: maria@gmail.com" autocomplete="email">
+        <div class="field-err" id="err-email">Ingresá un email válido</div>
+      </div>
+
+      <button class="btn btn-primary" onclick="irAPaso2()">Continuar →</button>
+      <p class="disclaimer">🔒 Tus datos son confidenciales y se usan exclusivamente para esta consulta.</p>
+    </div>
+  </div>
+
+  <!-- ===== PASO 2 ===== -->
+  <div id="step2" class="step">
+    <div class="card-body">
+      <div class="step-title">Verificá tu puntaje</div>
+      <div class="step-desc">Ingresá tu DNI para consultar tu situación en las principales bases crediticias del país.</div>
+
+      <div class="field">
+        <label for="dni">Número de DNI *</label>
+        <input type="text" id="dni" placeholder="Ej: 30123456" inputmode="numeric" maxlength="9">
+        <div class="field-err" id="err-dni">Ingresá un DNI válido (7 u 8 dígitos)</div>
+      </div>
+
+      <button class="btn btn-primary" onclick="verificar()">🔍 Verificar puntaje</button>
+      <button class="btn btn-ghost" onclick="volverAPaso1()">← Volver</button>
+      <p class="disclaimer">Consulta sin impacto en tu historial. Sin costo.</p>
+    </div>
+  </div>
+
+  <!-- ===== CARGANDO ===== -->
+  <div id="stepLoading" class="step">
+    <div class="card-body">
+      <div class="spinner"></div>
+      <div class="loading-title">Verificando tu situación...</div>
+      <div class="loading-steps">
+        <div class="ls" id="ls1"><span class="ic">🔍</span> Consultando bases crediticias...</div>
+        <div class="ls" id="ls2"><span class="ic">📋</span> Analizando historial de pagos...</div>
+        <div class="ls" id="ls3"><span class="ic">📊</span> Calculando puntaje crediticio...</div>
+        <div class="ls" id="ls4"><span class="ic">📄</span> Generando informe personalizado...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RESULTADO ===== -->
+  <div id="stepResult" class="step">
+    <div class="card-body">
+      <div class="score-ring">
+        <div class="ring-icon">⚠️</div>
+        <div class="ring-label">DENEGADO</div>
+      </div>
+
+      <div class="sbar-wrap">
+        <div class="sbar-track">
+          <div class="sbar-needle"></div>
+        </div>
+        <div class="sbar-labels">
+          <span>Sin riesgo</span>
+          <span>Riesgo medio</span>
+          <span>Riesgo alto</span>
+        </div>
+      </div>
+
+      <div class="result-title">Crédito No Aprobado</div>
+      <div class="result-msg" id="resultMsg">
+        Encontramos <strong>observaciones en tu historial crediticio</strong> que impiden la aprobación automática.
+        Sin embargo, tenemos la solución para tu caso.
+      </div>
+
+      <div class="notice" id="noticeEmail">
+        <strong>📧 Informe enviado a tu email</strong>
+        Te enviamos el informe completo con tu situación y los pasos a seguir.
+      </div>
+
+      <div class="backend-err" id="backendErr">
+        No pudimos enviar el informe por email. Pero podés hablar con un asesor ahora mismo.
+      </div>
+
+      <div class="cta-label">Un asesor especializado tiene la solución</div>
+
+      <a id="btnWa" href="#" class="btn-wa">
+        <svg width="22" height="22" viewBox="0 0 32 32" fill="white" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 3C9.373 3 4 8.373 4 15c0 2.385.832 4.584 2.196 6.354L4 29l7.834-2.17A12.94 12.94 0 0016 28c6.627 0 12-5.373 12-12S22.627 3 16 3zm6.406 16.656c-.275.77-1.593 1.473-2.187 1.563-.556.084-1.26.12-2.032-.127a18.63 18.63 0 01-1.839-.68C14.01 19.44 11.8 17.18 11.07 16.18c-.73-1-1.193-2.108-1.193-3.217 0-1.11.49-1.65.678-1.875.187-.224.41-.28.547-.28l.39.007c.125.005.293-.048.458.35.175.42.592 1.45.644 1.556.053.105.088.228.018.366-.07.14-.105.225-.21.347-.105.12-.22.269-.314.362-.105.1-.215.21-.093.41.125.2.556.918 1.194 1.487.82.732 1.51 1.006 1.72 1.12.21.11.333.092.456-.056.125-.148.533-.623.676-.837.143-.215.285-.18.48-.108.193.072 1.225.578 1.437.683.21.104.35.156.4.242.052.085.052.49-.223 1.26z"/>
+        </svg>
+        Hablar con un asesor ahora
+      </a>
+
+      <p class="disclaimer" style="margin-top:14px;">
+        Nuestros asesores analizan tu caso sin costo ni compromiso y te explican las opciones disponibles.
+      </p>
+    </div>
+  </div>
+
+</div><!-- /card -->
+
+<script>
+  // ─── CONFIG ──────────────────────────────────────────────────────────────
+  // URL del GAS (completar tras el deploy)
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycby2AEDmjqRUrKAeFeUhLrx0OfOp5UZy2l71zheS8IWZXevj7PkmYlE_YytNPcitXPJXUQ/exec';
+
+  // WA desde URL param ?wa=5491121847227, si no hay usa este default
+  const WA_DEFAULT = '549XXXXXXXXXX'; // ← cambiar por número real
+
+  const params    = new URLSearchParams(window.location.search);
+  const WA_NUMBER = params.get('wa') || WA_DEFAULT;
+  // ─────────────────────────────────────────────────────────────────────────
+
+  let datos = {};
+
+  // ── Paso 1 → Paso 2 ──────────────────────────────────────────────────────
+  function irAPaso2() {
+    const nombre   = document.getElementById('nombre').value.trim();
+    const telefono = document.getElementById('telefono').value.trim();
+    const email    = document.getElementById('email').value.trim();
+    let ok = true;
+
+    setError('nombre',   nombre.length < 3,    'err-nombre');
+    setError('telefono', !/^\d{6,15}$/.test(telefono.replace(/[\s\-\+\(\)]/g,'')), 'err-telefono');
+    setError('email',    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 'err-email');
+
+    if (!validField('nombre') || !validField('telefono') || !validField('email')) return;
+
+    datos = { nombre, telefono, email };
+    mostrarPaso('step2', 2, 'Paso 2 de 2 — Verificación crediticia', '100%');
+  }
+
+  // ── Paso 2 → volver ──────────────────────────────────────────────────────
+  function volverAPaso1() {
+    mostrarPaso('step1', 1, 'Paso 1 de 2 — Datos personales', '50%');
+  }
+
+  // ── Verificar ─────────────────────────────────────────────────────────────
+  function verificar() {
+    const dni = document.getElementById('dni').value.trim().replace(/\./g,'');
+    if (!/^\d{7,8}$/.test(dni)) {
+      setError('dni', true, 'err-dni');
+      return;
+    }
+    setError('dni', false, 'err-dni');
+
+    datos.dni       = dni;
+    datos.waNumero  = WA_NUMBER;
+
+    // Mostrar loading
+    document.getElementById('stepLabel').style.opacity = '0';
+    mostrarStep('stepLoading');
+
+    // Animar pasos de carga
+    ['ls1','ls2','ls3','ls4'].forEach((id, i) => {
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        el.classList.add('show');
+        if (i > 0) document.getElementById('ls' + i).classList.add('done');
+      }, i * 900 + 400);
+    });
+
+    // Enviar al backend (no-cors: no bloqueamos la UI en error)
+    fetch(GAS_URL, {
+      method:  'POST',
+      mode:    'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body:    JSON.stringify(datos),
+    }).catch(() => {});
+
+    // Mostrar resultado siempre después de 4.5 s
+    setTimeout(mostrarResultado, 4600);
+  }
+
+  // ── Resultado ─────────────────────────────────────────────────────────────
+  function mostrarResultado() {
+    document.getElementById('stepLabel').style.display = 'none';
+    mostrarStep('stepResult');
+
+    // Personalizar mensaje con nombre
+    document.getElementById('resultMsg').innerHTML =
+      `Hola <strong>${datos.nombre || ''}</strong>, encontramos <strong>observaciones en tu historial crediticio</strong>
+       que impiden la aprobación automática. Sin embargo, tenemos la solución para tu caso.`;
+
+    // Botón WhatsApp
+    const msg = encodeURIComponent(
+      `Hola! Acabo de hacer la consulta crediticia y me gustaría hablar con un asesor sobre mi situación.`
+    );
+    document.getElementById('btnWa').href = `https://wa.me/${WA_NUMBER}?text=${msg}`;
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  function mostrarPaso(stepId, num, texto, progreso) {
+    mostrarStep(stepId);
+    document.getElementById('stepLabel').style.opacity = '1';
+    document.getElementById('stepLabel').style.display = 'flex';
+    document.getElementById('stepNum').textContent  = num;
+    document.getElementById('stepText').textContent = texto;
+    document.getElementById('progressBar').style.width = progreso;
+  }
+
+  function mostrarStep(id) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function setError(inputId, hasErr, errId) {
+    document.getElementById(inputId).classList.toggle('has-error', hasErr);
+    document.getElementById(errId).style.display = hasErr ? 'block' : 'none';
+  }
+
+  function validField(id) {
+    return !document.getElementById(id).classList.contains('has-error');
+  }
+</script>
+</body>
+</html>
